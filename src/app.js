@@ -11,21 +11,28 @@ const app = express();
 app.use(morgan("dev"))
 app.use(helmet())
 app.use(compression())
+app.use(express.json())
+app.use(express.urlencoded({
+    extended: true
+}))
 
+// log body for debugging
+app.use((req, res, next) => {
+    // console.log('Request Headers:', req.headers);
+    // console.log('Request Body:', req.body);
+    next();
+});
 
 
 //init db
 require(`./dbs/init.mongoose`)
-const {countConnect, checkOverload} = require('./helpers/check.connect')
-countConnect();
-checkOverload();
+// const {countConnect, checkOverload} = require('./helpers/check.connect')
+// countConnect();
+// checkOverload();
 
-//init routes
-app.use('/', (req, res, next) => {
-    return res.status(200).json({
-        message: 'Welcome Minmin'
-    })
-})
-//handling error
+app.use('/', require('./routes'))
+
+
+
 
 module.exports = app;
